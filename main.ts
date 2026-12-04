@@ -28,6 +28,20 @@ const caps = {
 };
 
 mkdirSync(out, { recursive: true });
+
+// Preflight: fail fast with a readable message instead of a raw cpSync error
+// when the game or its screenshots are missing.
+if (!existsSync(join(here, 'game', 'index.html'))) {
+  console.error('main.ts: game/index.html is missing — nothing to hand in.');
+  process.exitCode = 1;
+  process.exit(1);
+}
+if (!existsSync(join(here, 'screenshots'))) {
+  console.error('main.ts: screenshots/ is missing — the judge needs 3 or 4 captures.');
+  process.exitCode = 1;
+  process.exit(1);
+}
+
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) {
