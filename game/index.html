@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vowel Heist — the thief stole every vowel</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ START / HOW TO PLAY ============ -->
+  <section id="screen-start" class="screen">
+    <div class="logo">🕵️ VOWEL HEIST</div>
+    <p class="tagline">The thief stole every vowel.<br>Steal them back — one round at a time.</p>
+
+    <div class="howto">
+      <h2>HOW TO PLAY</h2>
+      <ol>
+        <li><b>The word lost its vowels.</b> You see only the consonants — <span class="demo">C_M P_T_R</span> — with a blank for every stolen vowel.</li>
+        <li><b>Type A, E, I, O or U</b> (or tap the keys below) to fill the blanks, left to right.</li>
+        <li><b>Right vowel</b> locks in green. <b>Wrong vowel</b> costs a heart — 3 hearts per round.</li>
+        <li><b>Finish fast</b> for a time bonus. Crack rounds in a row to build your <b>streak</b> — each streak round pays +25.</li>
+        <li><b>10 rounds.</b> Round 10 is the <b>BOSS WORD</b>: no clue, double points.</li>
+      </ol>
+      <p class="twist">The twist: you never guess a word — you <b>rebuild</b> it, vowel by vowel, against the clock. Y counts as a consonant.</p>
+    </div>
+
+    <button id="play-btn" class="big-btn">▶ &nbsp;START THE HEIST</button>
+    <p id="start-best" class="best-line"></p>
+    <p class="foot">Keyboard: A E I O U to play · H for a hint (−50) · Enter to continue</p>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section id="screen-play" class="screen hidden">
+    <div class="hud">
+      <div class="hud-left"><span id="round-label">ROUND 1 / 10</span></div>
+      <div class="hud-mid"><span id="streak-value" class="streak"></span></div>
+      <div class="hud-right">SCORE <b id="score-value">0</b></div>
+    </div>
+    <div class="timer"><div id="timer-fill"></div><span id="timer-text">45s</span></div>
+
+    <div class="clue-box">
+      <span id="category-chip" class="chip">Tech</span>
+      <span id="hearts" class="hearts"></span>
+      <p id="clue-line" class="clue"></p>
+    </div>
+
+    <div id="tiles" class="tiles"></div>
+
+    <div class="vowel-row">
+      <button class="vowel-key" data-vowel="A">A</button>
+      <button class="vowel-key" data-vowel="E">E</button>
+      <button class="vowel-key" data-vowel="I">I</button>
+      <button class="vowel-key" data-vowel="O">O</button>
+      <button class="vowel-key" data-vowel="U">U</button>
+    </div>
+    <button id="hint-btn" class="hint-btn">HINT −50</button>
+    <p class="foot">Type the missing vowels, left to right — wrong ones cost a heart.</p>
+  </section>
+
+  <!-- ============ ROUND END ============ -->
+  <section id="screen-roundEnd" class="screen hidden">
+    <div id="end-banner" class="banner good">🔓 WORD CRACKED!</div>
+    <div id="end-word" class="end-word">COMPUTER</div>
+    <p id="end-reason" class="end-reason"></p>
+    <p id="end-points" class="end-points"></p>
+    <p id="end-score" class="end-score"></p>
+    <button id="next-btn" class="big-btn">NEXT ROUND →</button>
+  </section>
+
+  <!-- ============ GAME OVER ============ -->
+  <section id="screen-over" class="screen hidden">
+    <div class="logo small">🕵️ VOWEL HEIST</div>
+    <h2 class="over-title">HEIST COMPLETE</h2>
+    <div class="final-score"><span class="label">FINAL SCORE</span><span id="final-score">0</span></div>
+    <p id="verdict" class="verdict"></p>
+    <div class="stats">
+      <div class="stat"><span class="stat-num" id="stat-solved">0 / 10</span><span class="stat-label">words cracked</span></div>
+      <div class="stat"><span class="stat-num" id="stat-streak">×0</span><span class="stat-label">best streak</span></div>
+      <div class="stat"><span class="stat-num" id="stat-accuracy">0%</span><span class="stat-label">vowel accuracy</span></div>
+    </div>
+    <p id="best-line" class="best-line"></p>
+    <button id="again-btn" class="big-btn">↻ &nbsp;STEAL THEM BACK AGAIN</button>
+    <button id="menu-btn" class="ghost-btn">How to play</button>
+  </section>
+
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

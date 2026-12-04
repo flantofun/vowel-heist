@@ -1,0 +1,87 @@
+/* Vowel Heist — a night-heist look: deep navy, gold, cream, big type. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #0d1526;
+  color: #f4ead5;
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+  min-height: 100vh;
+}
+#app { max-width: 880px; margin: 0 auto; padding: 28px 20px 40px; }
+.hidden { display: none !important; }
+.screen { text-align: center; }
+
+/* ---- start screen ---- */
+.logo { font-size: 54px; font-weight: 900; letter-spacing: 2px; color: #f5c542; text-shadow: 0 3px 0 #7a5b00, 0 6px 18px rgba(0,0,0,.5); }
+.logo.small { font-size: 30px; }
+.tagline { font-size: 21px; line-height: 1.5; margin: 14px 0 22px; color: #d8ecff; }
+.howto {
+  background: #16233d; border: 2px solid #2b3d63; border-radius: 14px;
+  text-align: left; padding: 20px 26px; margin-bottom: 22px;
+}
+.howto h2 { color: #f5c542; font-size: 20px; letter-spacing: 2px; margin-bottom: 10px; }
+.howto ol { padding-left: 22px; font-size: 17px; line-height: 1.75; }
+.howto .demo { font-family: "Courier New", monospace; font-weight: bold; color: #7dd3a8; letter-spacing: 3px; }
+.howto .twist { margin-top: 12px; font-size: 16px; line-height: 1.6; color: #ffd98a; border-top: 1px dashed #2b3d63; padding-top: 12px; }
+.big-btn {
+  background: #f5c542; color: #231a00; border: none; border-radius: 12px;
+  font-size: 22px; font-weight: 900; letter-spacing: 1px;
+  padding: 16px 34px; cursor: pointer; box-shadow: 0 5px 0 #a67c00, 0 8px 20px rgba(0,0,0,.4);
+}
+.big-btn:hover { background: #ffd964; }
+.big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #a67c00; }
+.ghost-btn { background: none; border: 2px solid #2b3d63; color: #9db4d8; border-radius: 10px; font-size: 15px; padding: 9px 18px; margin-top: 14px; cursor: pointer; }
+.best-line { margin-top: 16px; color: #9db4d8; font-size: 15px; }
+.foot { margin-top: 18px; color: #7e93b8; font-size: 13px; }
+
+/* ---- play screen ---- */
+.hud { display: flex; justify-content: space-between; align-items: center; font-size: 18px; margin-bottom: 10px; }
+.hud-right b { color: #f5c542; font-size: 24px; }
+.streak { color: #ff9d5c; font-weight: 900; font-size: 20px; }
+.timer { position: relative; height: 18px; background: #16233d; border-radius: 9px; overflow: hidden; margin-bottom: 18px; }
+#timer-fill { height: 100%; background: linear-gradient(90deg, #3ddc84, #f5c542); transition: width .9s linear; }
+#timer-text { position: absolute; right: 10px; top: 0; font-size: 12px; line-height: 18px; font-weight: bold; color: #f4ead5; text-shadow: 0 1px 2px #000; }
+.clue-box { margin-bottom: 20px; }
+.chip { display: inline-block; background: #2b3d63; color: #ffd98a; border-radius: 20px; padding: 5px 16px; font-size: 15px; font-weight: bold; letter-spacing: 1px; }
+.hearts { margin-left: 12px; font-size: 22px; }
+.heart.on { color: #ff5a5a; }
+.heart.off { color: #33415e; }
+.clue { font-size: 20px; margin-top: 12px; color: #d8ecff; font-style: italic; }
+.tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0 26px; min-height: 64px; }
+.tile {
+  width: 56px; height: 64px; line-height: 64px; text-align: center;
+  font-size: 36px; font-weight: 900; font-family: "Courier New", monospace;
+  border-radius: 10px; background: #16233d; border: 2px solid #2b3d63; color: #f4ead5;
+}
+.tile.consonant { background: #22304f; }
+.tile.vowel.empty { border-style: dashed; border-color: #f5c542; color: transparent; }
+.tile.vowel.empty.next { border-color: #ffd964; box-shadow: 0 0 0 3px rgba(245,197,66,.35); }
+.tile.vowel.filled { background: #14532d; border-color: #3ddc84; color: #a7f3c9; }
+.tile.wrong { background: #5b1a1a; border-color: #ff5a5a; color: #ffb3b3; animation: shake .4s; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.vowel-row { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; }
+.vowel-key {
+  width: 72px; height: 72px; border-radius: 16px; border: none; cursor: pointer;
+  background: #f5c542; color: #231a00; font-size: 34px; font-weight: 900;
+  box-shadow: 0 4px 0 #a67c00;
+}
+.vowel-key:hover { background: #ffd964; }
+.vowel-key:active { transform: translateY(3px); box-shadow: 0 1px 0 #a67c00; }
+.hint-btn { background: #22304f; color: #ffd98a; border: 2px solid #2b3d63; border-radius: 10px; font-size: 15px; font-weight: bold; padding: 9px 20px; cursor: pointer; }
+.hint-btn:disabled { opacity: .4; cursor: default; }
+
+/* ---- round end / game over ---- */
+.banner { font-size: 34px; font-weight: 900; margin: 26px 0 8px; }
+.banner.good { color: #3ddc84; }
+.banner.bad { color: #ff5a5a; }
+.end-word { font-size: 52px; font-weight: 900; font-family: "Courier New", monospace; letter-spacing: 6px; color: #f5c542; margin-bottom: 10px; }
+.end-reason { font-size: 18px; color: #d8ecff; margin-bottom: 8px; }
+.end-points { font-size: 26px; font-weight: 900; color: #3ddc84; margin-bottom: 6px; }
+.end-score { font-size: 17px; color: #9db4d8; margin-bottom: 24px; }
+.over-title { font-size: 30px; letter-spacing: 3px; color: #f5c542; margin: 10px 0 18px; }
+.final-score { margin-bottom: 14px; }
+.final-score .label { display: block; font-size: 14px; letter-spacing: 3px; color: #9db4d8; }
+.final-score #final-score { font-size: 64px; font-weight: 900; color: #f5c542; }
+.verdict { font-size: 19px; color: #d8ecff; margin-bottom: 20px; }
+.stats { display: flex; justify-content: center; gap: 28px; margin-bottom: 18px; }
+.stat-num { display: block; font-size: 30px; font-weight: 900; color: #f4ead5; }
+.stat-label { font-size: 13px; color: #9db4d8; }
