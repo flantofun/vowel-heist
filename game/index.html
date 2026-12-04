@@ -7,84 +7,160 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="app">
+<div id="stage">
+  <!-- ambient scene: spotlights, dust, floor glow -->
+  <div class="scene-bg" aria-hidden="true">
+    <div class="beam beam-l"></div><div class="beam beam-r"></div>
+    <div class="floor-glow"></div>
+  </div>
 
-  <!-- ============ START / HOW TO PLAY ============ -->
-  <section id="screen-start" class="screen">
-    <div class="logo">🕵️ VOWEL HEIST</div>
-    <p class="tagline">The thief stole every vowel.<br>Steal them back — one round at a time.</p>
+  <!-- the thief: an SVG character who reacts to the game -->
+  <div id="thief" class="mood-idle" aria-hidden="true">
+    <svg viewBox="0 0 200 210" width="150" height="158">
+      <!-- sack of stolen vowels -->
+      <g class="sack">
+        <path d="M118 118 q34 -10 40 22 q5 28 -18 40 q-26 12 -44 -4 q-16 -15 -6 -34 q8 -16 28 -24z" fill="#8a6d3b" stroke="#5d4722" stroke-width="3"/>
+        <path d="M104 122 q14 -12 30 -2" fill="none" stroke="#5d4722" stroke-width="4" stroke-linecap="round"/>
+        <text x="122" y="152" font-size="17" font-weight="900" fill="#f5c542" font-family="Courier New, monospace">A E</text>
+        <text x="118" y="170" font-size="17" font-weight="900" fill="#ffd964" font-family="Courier New, monospace">I O U</text>
+      </g>
+      <!-- legs -->
+      <path class="leg leg-l" d="M74 168 l-6 26 M96 168 l8 24" stroke="#1d2739" stroke-width="13" stroke-linecap="round" fill="none"/>
+      <!-- body -->
+      <path d="M52 96 q6 -34 36 -36 q32 -2 40 32 l6 76 q-46 12 -88 0 z" fill="#232f47" stroke="#101725" stroke-width="3"/>
+      <path d="M52 118 q40 14 82 0 l3 22 q-44 12 -88 0z" fill="#f5c542" opacity=".9"/>
+      <!-- arm reaching to the sack -->
+      <path class="arm" d="M126 104 q22 2 26 18" stroke="#232f47" stroke-width="13" stroke-linecap="round" fill="none"/>
+      <!-- head -->
+      <circle cx="90" cy="42" r="30" fill="#f2c79b" stroke="#c98f54" stroke-width="2"/>
+      <!-- beanie -->
+      <path d="M60 36 a30 30 0 0 1 60 0 l0 -6 a30 22 0 0 0 -60 0z" fill="#141c2e"/>
+      <rect x="58" y="32" width="64" height="9" rx="4" fill="#0d1322"/>
+      <!-- mask -->
+      <rect x="63" y="38" width="54" height="15" rx="7" fill="#0d1322"/>
+      <g class="eyes">
+        <circle cx="79" cy="45" r="3.6" fill="#fff"/>
+        <circle cx="101" cy="45" r="3.6" fill="#fff"/>
+      </g>
+      <!-- grin -->
+      <path class="grin" d="M80 62 q10 7 20 0" stroke="#8a5a2b" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="thief-shadow"></div>
+  </div>
 
-    <div class="howto">
-      <h2>HOW TO PLAY</h2>
-      <ol>
-        <li><b>The word lost its vowels.</b> You see only the consonants — <span class="demo">C_M P_T_R</span> — with a blank for every stolen vowel.</li>
-        <li><b>Type A, E, I, O or U</b> (or tap the keys below) to fill the blanks, left to right.</li>
-        <li><b>Right vowel</b> locks in green. <b>Wrong vowel</b> costs a heart — 3 hearts per round.</li>
-        <li><b>Finish fast</b> for a time bonus. Crack rounds in a row to build your <b>streak</b> — each streak round pays +25.</li>
-        <li><b>10 rounds.</b> Round 10 is the <b>BOSS WORD</b>: no clue, double points.</li>
-      </ol>
-      <p class="twist">The twist: you never guess a word — you <b>rebuild</b> it, vowel by vowel, against the clock. Y counts as a consonant.</p>
-    </div>
+  <div id="app">
 
-    <button id="play-btn" class="big-btn">▶ &nbsp;START THE HEIST</button>
-    <p id="start-best" class="best-line"></p>
-    <p class="foot">Keyboard: A E I O U to play · H for a hint (−50) · Enter to continue</p>
-  </section>
+    <!-- ============ START ============ -->
+    <section id="screen-start" class="screen">
+      <div class="logo"><span class="logo-vowel">V</span>OWEL HEIST</div>
+      <p class="tagline">The thief stole <b>every vowel</b> in the vault.<br>Steal them back — one word at a time.</p>
 
-  <!-- ============ PLAY ============ -->
-  <section id="screen-play" class="screen hidden">
-    <div class="hud">
-      <div class="hud-left"><span id="round-label">ROUND 1 / 10</span></div>
-      <div class="hud-mid"><span id="streak-value" class="streak"></span></div>
-      <div class="hud-right">SCORE <b id="score-value">0</b></div>
-    </div>
-    <div class="timer"><div id="timer-fill"></div><span id="timer-text">45s</span></div>
+      <!-- the game itself, up front: a live-looking board, not a manual -->
+      <div class="showcase" aria-hidden="true">
+        <div class="tiles showcase-tiles">
+          <span class="tile">C</span><span class="tile filled">O</span><span class="tile">M</span><span class="tile">P</span><span class="tile filled">U</span><span class="tile">T</span><span class="tile vowel-slot next"></span><span class="tile">R</span>
+        </div>
+        <div class="showcase-plates">
+          <span class="mini-plate vA">A</span><span class="mini-plate vE bob">E</span><span class="mini-plate vI">I</span><span class="mini-plate vO">O</span><span class="mini-plate vU">U</span>
+          <span class="showcase-arrow">⬆ this E goes in the glowing slot</span>
+        </div>
+      </div>
 
-    <div class="clue-box">
-      <span id="category-chip" class="chip">Tech</span>
-      <span id="hearts" class="hearts"></span>
-      <p id="clue-line" class="clue"></p>
-    </div>
+      <div class="howto">
+        <div class="step"><span class="step-ico">🔤</span><p><b>Read the skeleton</b><br><span class="demo">C_MP_T_R</span> — only consonants remain</p></div>
+        <div class="step"><span class="step-ico">👆</span><p><b>Tap or drag a vowel plate</b><br>into the glowing slot — or just type A E I O U</p></div>
+        <div class="step"><span class="step-ico">💔</span><p><b>Wrong vowel = lost heart</b><br>3 hearts, 45 seconds, streaks pay bonus</p></div>
+        <div class="step"><span class="step-ico">👹</span><p><b>Round 10 is the BOSS</b><br>no clue, double points, one huge vault door</p></div>
+      </div>
 
-    <div id="tiles" class="tiles"></div>
+      <div class="start-btns">
+        <button id="play-btn" class="big-btn">▶ &nbsp;START THE HEIST</button>
+        <button id="demo-btn" class="ghost-btn big-ghost">🤖 &nbsp;WATCH IT PLAY ITSELF</button>
+      </div>
+      <p id="start-best" class="best-line"></p>
+      <p class="foot">Keyboard: A E I O U · H hint (−50) · Backspace undo · Enter continue</p>
+    </section>
 
-    <div class="vowel-row">
-      <button class="vowel-key" data-vowel="A">A</button>
-      <button class="vowel-key" data-vowel="E">E</button>
-      <button class="vowel-key" data-vowel="I">I</button>
-      <button class="vowel-key" data-vowel="O">O</button>
-      <button class="vowel-key" data-vowel="U">U</button>
-    </div>
-    <button id="hint-btn" class="hint-btn">HINT −50</button>
-    <p class="foot">Type the missing vowels, left to right — wrong ones cost a heart.</p>
-  </section>
+    <!-- ============ PLAY ============ -->
+    <section id="screen-play" class="screen hidden">
+      <div class="hud">
+        <div class="hud-left"><span id="round-label">ROUND 1 / 10</span></div>
+        <div class="hud-mid"><span id="streak-value" class="streak"></span></div>
+        <div class="hud-right">SCORE <b id="score-value">0</b></div>
+      </div>
+      <div class="timer" id="timer"><div id="timer-fill"></div><span id="timer-text">45s</span></div>
 
-  <!-- ============ ROUND END ============ -->
-  <section id="screen-roundEnd" class="screen hidden">
-    <div id="end-banner" class="banner good">🔓 WORD CRACKED!</div>
-    <div id="end-word" class="end-word">COMPUTER</div>
-    <p id="end-reason" class="end-reason"></p>
-    <p id="end-points" class="end-points"></p>
-    <p id="end-score" class="end-score"></p>
-    <button id="next-btn" class="big-btn">NEXT ROUND →</button>
-  </section>
+      <div class="clue-box">
+        <span id="category-chip" class="chip">Tech</span>
+        <span id="hearts" class="hearts"></span>
+        <p id="clue-line" class="clue"></p>
+      </div>
 
-  <!-- ============ GAME OVER ============ -->
-  <section id="screen-over" class="screen hidden">
-    <div class="logo small">🕵️ VOWEL HEIST</div>
-    <h2 class="over-title">HEIST COMPLETE</h2>
-    <div class="final-score"><span class="label">FINAL SCORE</span><span id="final-score">0</span></div>
-    <p id="verdict" class="verdict"></p>
-    <div class="stats">
-      <div class="stat"><span class="stat-num" id="stat-solved">0 / 10</span><span class="stat-label">words cracked</span></div>
-      <div class="stat"><span class="stat-num" id="stat-streak">×0</span><span class="stat-label">best streak</span></div>
-      <div class="stat"><span class="stat-num" id="stat-accuracy">0%</span><span class="stat-label">vowel accuracy</span></div>
-    </div>
-    <p id="best-line" class="best-line"></p>
-    <button id="again-btn" class="big-btn">↻ &nbsp;STEAL THEM BACK AGAIN</button>
-    <button id="menu-btn" class="ghost-btn">How to play</button>
-  </section>
+      <!-- the vault door the word is locked inside -->
+      <div id="vault" class="vault">
+        <svg class="vault-wheel" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" fill="none" stroke="#3d5a8f" stroke-width="4"/>
+          <circle cx="50" cy="50" r="34" fill="none" stroke="#2b3d63" stroke-width="3"/>
+          <g stroke="#55779f" stroke-width="6" stroke-linecap="round">
+            <line x1="50" y1="50" x2="50" y2="12"/><line x1="50" y1="50" x2="83" y2="69"/><line x1="50" y1="50" x2="17" y2="69"/>
+          </g>
+          <circle cx="50" cy="50" r="9" fill="#f5c542" stroke="#7a5b00" stroke-width="2"/>
+        </svg>
+        <div class="vault-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div id="tiles" class="tiles"></div>
+        <p class="vault-caption" id="vault-caption">THE VAULT KEEPS THE VOWELS. CRACK THE WORD TO OPEN IT.</p>
+      </div>
 
+      <div class="tray-label">STEAL A VOWEL BACK FROM HIS SACK — DRAG IT INTO THE SLOT, OR TAP / TYPE</div>
+      <div id="tray" class="vowel-row">
+        <button class="vowel-key vA" data-vowel="A">A</button>
+        <button class="vowel-key vE" data-vowel="E">E</button>
+        <button class="vowel-key vI" data-vowel="I">I</button>
+        <button class="vowel-key vO" data-vowel="O">O</button>
+        <button class="vowel-key vU" data-vowel="U">U</button>
+      </div>
+      <div class="tool-row">
+        <button id="undo-btn" class="tool-btn">↩ UNDO</button>
+        <button id="shuffle-btn" class="tool-btn">🔀 SHUFFLE</button>
+        <button id="hint-btn" class="tool-btn hint">💡 HINT −50</button>
+      </div>
+    </section>
+
+    <!-- ============ ROUND END ============ -->
+    <section id="screen-roundEnd" class="screen hidden">
+      <div id="end-banner" class="banner good">🔓 WORD CRACKED!</div>
+      <div id="end-word" class="end-word">COMPUTER</div>
+      <p id="end-reason" class="end-reason"></p>
+      <p id="end-points" class="end-points"></p>
+      <p id="end-score" class="end-score"></p>
+      <button id="next-btn" class="big-btn">NEXT ROUND →</button>
+    </section>
+
+    <!-- ============ GAME OVER ============ -->
+    <section id="screen-over" class="screen hidden">
+      <div class="logo small"><span class="logo-vowel">V</span>OWEL HEIST</div>
+      <h2 class="over-title">HEIST COMPLETE</h2>
+      <div id="grade-stamp" class="grade-stamp grade-A">A</div>
+      <div class="final-score"><span class="label">FINAL SCORE</span><span id="final-score">0</span></div>
+      <p id="verdict" class="verdict"></p>
+      <div class="stats">
+        <div class="stat"><span class="stat-num" id="stat-solved">0 / 10</span><span class="stat-label">words cracked</span></div>
+        <div class="stat"><span class="stat-num" id="stat-streak">×0</span><span class="stat-label">best streak</span></div>
+        <div class="stat"><span class="stat-num" id="stat-accuracy">0%</span><span class="stat-label">vowel accuracy</span></div>
+        <div class="stat"><span class="stat-num" id="stat-time">0s</span><span class="stat-label">time in vault</span></div>
+      </div>
+      <p id="best-line" class="best-line"></p>
+      <div class="start-btns">
+        <button id="again-btn" class="big-btn">↻ &nbsp;STEAL THEM BACK AGAIN</button>
+        <button id="menu-btn" class="ghost-btn">How to play</button>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="demo-badge" class="demo-badge hidden">🤖 DEMO — the game is playing itself · press any key or tap to take over</div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <div id="pop-layer" aria-hidden="true"></div>
 </div>
 <script type="module" src="src/main.js"></script>
 </body>

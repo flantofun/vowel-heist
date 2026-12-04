@@ -137,12 +137,32 @@ export function createGame(onChange) {
     const i = nextSlot();
     if (i < 0) return false;
     state.slots[i].filled = true;
+    state.slots[i].hinted = true;
     state.slots[i].wrong = false;
     state.score -= HINT_COST;
     state.hintUsed = true;
     emit();
     if (nextSlot() < 0) solveRound();
     return true;
+  }
+
+  /**
+   * Take back the most recent vowel the PLAYER placed (hint reveals stay).
+   * The slot empties and must be pressed again; press history is untouched.
+   */
+  function undoLast() {
+    if (state.screen !== 'play') return false;
+    for (let i = state.slots.length - 1; i >= 0; i--) {
+      const s = state.slots[i];
+      if (!s.shown && s.filled && !s.hinted) {
+        s.filled = false;
+        s.wrong = false;
+        state.lastWrongAt = -1;
+        emit();
+        return true;
+      }
+    }
+    return false;
   }
 
   /** One second of the round clock. */
@@ -172,5 +192,5 @@ export function createGame(onChange) {
     emit();
   }
 
-  return { state, startGame, pressVowel, useHint, tick, nextRound, toStart, nextSlot };
+  return { state, startGame, pressVowel, useHint, undoLast, tick, nextRound, toStart, nextSlot };
 }
